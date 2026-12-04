@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INPARQUES | Cuerpo de Bomberos Forestales de Venezuela</title>
+
+  <!-- Tipografías Institucionales: Montserrat (Títulos) e Inter (Lectura) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ========================================================================
+       LIBRERÍAS GSAP + SCROLLTRIGGER (CDN)
+       💡 NOTA PARA EDITAR LUEGO: Si despliegas en red local sin internet,
+       descarga gsap.min.js y ScrollTrigger.min.js y cambia estas rutas a
+       archivos locales (ej. ./js/gsap.min.js).
+       ======================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO UX/UI — REGLA 60-30-10 (UNIFORME CBFI)
+       - 60% Principal (Base / Superficies): Neutros claros rgb(245, 247, 249) y rgb(232, 236, 240)
+       - 30% Secundario (Identidad / Estructura): Azul Marino rgb(18, 38, 74) y rgb(10, 22, 44)
+       - 10% Acento (Alta Visibilidad / CTA / Énfasis): Amarillo HV rgb(245, 212, 24)
+       - Apoyo técnico: Gris Reflectivo rgb(188, 196, 204) y Carbón rgb(24, 28, 34)
+       ========================================================================== */
+    :root {
+      /* Regla 60 - 30 - 10 en formato RGB */
+      --ratio-60-principal: rgb(245, 247, 249);     /* 60%: Fondo base dominante */
+      --ratio-60-superficie: rgb(232, 236, 240);    /* 60%: Superficie alterna suave */
+      --ratio-30-secundario: rgb(18, 38, 74);       /* 30%: Azul marino del uniforme */
+      --ratio-30-profundo: rgb(10, 22, 44);         /* 30%: Profundidad estructural */
+      --ratio-10-acento: rgb(245, 212, 24);         /* 10%: Amarillo alta visibilidad */
+
+      /* Tonos complementarios para contraste y lectura */
+      --acento-texto-oscuro: rgb(146, 112, 0);      /* Lectura accesible sobre claro */
+      --reflectivo-gris: rgb(188, 196, 204);
+      --carbon-texto: rgb(24, 28, 34);
+      --pizarra-texto: rgb(88, 98, 110);
+      --blanco-puro: rgb(255, 255, 255);
+
+      --font-title: 'Montserrat', sans-serif;
+      --font-sans: 'Inter', sans-serif;
+
+      --radius-org: 20px;
+      --radius-card: 14px;
+      --radius-btn: 8px;
+      --shadow-soft: 0 10px 30px rgba(10, 22, 44, 0.08);
+      --shadow-deep: 0 18px 40px rgba(10, 22, 44, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    /* 💡 NOTA 60-30-10: El body arranca en el 60% principal claro para que
+       la mayor parte del recorrido visual mantenga descanso y claridad. */
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--ratio-60-principal);
+      color: var(--carbon-texto);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Escala Tipográfica H1–H5 */
+    h1, h2, h3, h4, h5 { font-family: var(--font-title); }
+    h1 { font-size: clamp(2.1rem, 4.5vw, 3rem); line-height: 1.15; font-weight: 800; }
+    h2 { font-size: clamp(1.75rem, 3.2vw, 2.375rem); line-height: 1.22; font-weight: 700; color: var(--ratio-30-secundario); }
+    h3 { font-size: 1.875rem; line-height: 1.3; font-weight: 700; color: var(--ratio-30-secundario); }
+    h4 { font-size: 1.35rem; line-height: 1.35; font-weight: 700; color: var(--ratio-30-secundario); }
+    h5 { font-size: 1.12rem; line-height: 1.4; font-weight: 700; color: var(--carbon-texto); }
+
+    /* El 10% de acento se usa puntualmente en palabras clave */
+    .accent-10 { color: var(--ratio-10-acento); }
+
+    a { color: inherit; text-decoration: none; transition: all 0.25s ease; }
+    img { display: block; max-width: 100%; }
+
+    .wrap {
+      width: 92%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .band {
+      padding: 84px 0;
+      position: relative;
+    }
+
+    /* 💡 NOTA 60-30-10: Alternamos blanco puro y superficie del 60% principal
+       para mantener el predominio claro sin saturar de azul marino todo el sitio. */
+    .band--white { background-color: var(--blanco-puro); }
+    .band--surface { background-color: var(--ratio-60-superficie); }
+
+    /* El 30% secundario (Azul Marino) concentra su masa en Hero, Alcance y Footer */
+    .band--navy {
+      background: radial-gradient(circle at top right, rgba(245, 212, 24, 0.08), transparent 45%),
+                  linear-gradient(165deg, var(--ratio-30-profundo) 0%, var(--ratio-30-secundario) 100%);
+      color: var(--blanco-puro);
+      overflow: hidden;
+    }
+
+    .band--navy h2, .band--navy h4, .band--navy h5 { color: var(--blanco-puro); }
+
+    /* ==========================================================================
+       CONTENEDORES DE IMAGEN PARA EXPANSIÓN LENTA CON GSAP SCROLLTRIGGER
+       💡 NOTA PARA EDITAR LUEGO: .gsap-zoom-frame debe mantener overflow: hidden.
+       ========================================================================== */
+    .gsap-zoom-frame {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gsap-zoom-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+      transform: scale(1);
+    }
+
+    .band-head {
+      margin-bottom: 44px;
+      max-width: 780px;
+    }
+
+    .band-head__tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-title);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ratio-30-secundario);
+      background-color: var(--ratio-60-superficie);
+      border-left: 3px solid var(--ratio-10-acento);
+      padding: 5px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .band--navy .band-head__tag {
+      color: var(--ratio-10-acento);
+      background-color: rgba(245, 212, 24, 0.14);
+    }
+
+    .band-head__title {
+      position: relative;
+      padding-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Subrayado 60/30/10 sutil: base azul marino (30%) + toque amarillo (10%) */
+    .band-head__title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 78px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ratio-30-secundario) 72%, var(--ratio-10-acento) 72%);
+    }
+
+    .band--navy .band-head__title::after {
+      background: linear-gradient(90deg, var(--ratio-10-acento) 45%, var(--reflectivo-gris) 45%);
+    }
+
+    .band-head__desc { color: var(--pizarra-texto); font-size: 1rem; }
+    .band--navy .band-head__desc { color: rgba(245, 247, 249, 0.84); }
+
+    /* ==========================================================================
+       BARRA DE NAVEGACIÓN (30% AZUL MARINO + 10% ACENTO EN CTA/DETALLE)
+       ========================================================================== */
+    .topbar {
+      background-color: var(--ratio-30-profundo);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.78rem;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(188, 196, 204, 0.2);
+    }
+
+    .topbar__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topbar__motto {
+      font-family: var(--font-title);
+      font-weight: 700;
+      color: var(--ratio-10-acento);
+      letter-spacing: 0.04em;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(18, 38, 74, 0.96);
+      backdrop-filter: blur(10px);
+      color: var(--blanco-puro);
+      border-bottom: 2px solid var(--ratio-10-acento);
+    }
+
+    .navbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand__badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--ratio-10-acento);
+      color: var(--ratio-30-profundo);
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .brand__badge img { width: 100%; height: 100%; object-fit: cover; }
+
+    .brand__name { display: flex; flex-direction: column; }
+    .brand__name strong { font-family: var(--font-title); font-size: 0.92rem; font-weight: 800; line-height: 1.1; }
+    .brand__name span { font-family: var(--font-title); font-size: 0.68rem; font-weight: 700; color: var(--ratio-10-acento); letter-spacing: 0.04em; }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-links > li { position: relative; }
+
+    .nav-links > li > a {
+      display: block;
+      padding: 9px 11px;
+      font-family: var(--font-title);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--blanco-puro);
+      border-radius: var(--radius-btn);
+      white-space: nowrap;
+    }
+
+    .nav-links > li > a:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--ratio-10-acento);
+    }
+
+    .nav-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 255px;
+      list-style: none;
+      background-color: var(--blanco-puro);
+      color: var(--carbon-texto);
+      border-top: 3px solid var(--ratio-10-acento);
+      border-radius: 0 0 var(--radius-card) var(--radius-card);
+      box-shadow: var(--shadow-deep);
+      padding: 8px 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: all 0.2s ease;
+    }
+
+    .nav-links > li:hover .nav-dropdown,
+    .nav-links > li:focus-within .nav-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .nav-dropdown a { display: block; padding: 9px 16px; font-size: 0.85rem; }
+    .nav-dropdown a:hover { background-color: var(--ratio-60-principal); color: var(--ratio-30-secundario); padding-left: 20px; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* 💡 NOTA 10% ACENTO: Botón de emergencia en amarillo alta visibilidad */
+    .btn-emergencia {
+      background-color: var(--ratio-10-acento);
+      color: var(--ratio-30-profundo);
+      font-family: var(--font-title);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: var(--radius-btn);
+      white-space: nowrap;
+    }
+
+    .btn-emergencia:hover { background-color: var(--blanco-puro); }
+
+    .burger-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--blanco-puro);
+      border: 1px solid rgba(188, 196, 204, 0.35);
+      border-radius: var(--radius-btn);
+      padding: 8px 11px;
+      font-family: var(--font-title);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       SECCIÓN 1: HERO CON PARALLAX Y EXPANSIÓN AL SCROLL
+       ========================================================================== */
+    .hero-immersion {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--ratio-30-profundo);
+      color: var(--blanco-puro);
+      padding: 90px 0 120px;
+      clip-path: ellipse(135% 100% at 50% 0%);
+    }
+
+    .hero-parallax-bg {
+      position: absolute;
+      inset: -14% 0;
+      background:
+        linear-gradient(125deg, rgba(10, 22, 44, 0.94) 0%, rgba(18, 38, 74, 0.84) 55%, rgba(24, 28, 34, 0.68) 100%),
+        url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1600&q=80') center / cover no-repeat;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .hero-parallax-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-immersion__grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-immersion__pill {
+      display: inline-block;
+      background-color: rgba(245, 212, 24, 0.16);
+      border: 1px solid var(--ratio-10-acento);
+      color: var(--ratio-10-acento);
+      font-family: var(--font-title);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero-immersion h1 { color: var(--blanco-puro); margin-bottom: 18px; }
+    .hero-immersion h1 span { color: var(--ratio-10-acento); }
+
+    .hero-immersion p {
+      font-size: 1.05rem;
+      color: rgba(245, 247, 249, 0.9);
+      margin-bottom: 28px;
+      max-width: 590px;
+    }
+
+    .hero-cta-group { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Botón principal en 10% acento */
+    .btn-primary-hv {
+      background-color: var(--ratio-10-acento);
+      color: var(--ratio-30-profundo);
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 13px 22px;
+      border-radius: var(--radius-btn);
+      display: inline-block;
+    }
+
+    .btn-primary-hv:hover { background-color: var(--blanco-puro); transform: translateY(-2px); }
+
+    /* Botón secundario en 30% secundario / neutro reflectivo */
+    .btn-ghost-light {
+      border: 1.5px solid rgba(188, 196, 204, 0.7);
+      color: var(--blanco-puro);
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: var(--radius-btn);
+      display: inline-block;
+    }
+
+    .btn-ghost-light:hover { border-color: var(--ratio-10-acento); color: var(--ratio-10-acento); }
+
+    .hero-visual {
+      border-radius: var(--radius-org);
+      box-shadow: var(--shadow-deep);
+      border: 2px solid rgba(188, 196, 204, 0.45);
+      aspect-ratio: 4 / 3;
+      background-color: var(--ratio-30-profundo);
+    }
+
+    .hero-visual__overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 18px 20px;
+      background: linear-gradient(transparent, rgba(10, 22, 44, 0.92));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .hero-visual__overlay strong { font-family: var(--font-title); font-size: 0.9rem; color: var(--ratio-10-acento); display: block; }
+    .hero-visual__overlay span { font-size: 0.8rem; color: rgba(255, 255, 255, 0.85); }
+
+    /* ==========================================================================
+       SECCIÓN 2: NOTICIAS / DESTACADOS (MÁX. 5 POR TRIMESTRE)
+       ========================================================================== */
+    .social-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 26px;
+      padding: 14px 18px;
+      border-radius: var(--radius-card);
+      background-color: var(--ratio-60-principal);
+      border: 1px solid var(--reflectivo-gris);
+    }
+
+    .social-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .social-pill {
+      font-family: var(--font-title);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: var(--blanco-puro);
+      color: var(--ratio-30-secundario);
+      border: 1px solid var(--reflectivo-gris);
+    }
+
+    .social-pill:hover { background-color: var(--ratio-30-secundario); color: var(--blanco-puro); }
+
+    .news-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 14px;
+    }
+
+    .news-slide {
+      flex: 0 0 280px;
+      scroll-snap-align: start;
+      border-radius: var(--radius-org);
+      overflow: hidden;
+      background-color: var(--ratio-60-principal);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(188, 196, 204, 0.65);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .news-slide__media {
+      height: 190px;
+      background-color: var(--ratio-30-secundario);
+    }
+
+    /* Etiqueta puntual en 10% acento */
+    .news-slide__tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      background-color: var(--ratio-10-acento);
+      color: var(--ratio-30-profundo);
+      font-family: var(--font-title);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .news-slide__content { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+    .news-slide__date { font-size: 0.76rem; font-weight: 600; color: var(--acento-texto-oscuro); margin-bottom: 6px; }
+    .news-slide__content h5 { color: var(--ratio-30-secundario); margin-bottom: 8px; }
+    .news-slide__content p { font-size: 0.88rem; color: var(--pizarra-texto); margin-bottom: 16px; flex: 1; }
+    .news-slide__link { font-family: var(--font-title); font-size: 0.8rem; font-weight: 700; color: var(--ratio-30-secundario); }
+
+    /* ==========================================================================
+       SECCIÓN 3: QUIÉNES SOMOS
+       ========================================================================== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .mosaic-organic {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+
+    .mosaic-organic__main {
+      grid-column: span 2;
+      border-radius: var(--radius-org);
+      height: 240px;
+      box-shadow: var(--shadow-soft);
+      background-color: var(--ratio-30-secundario);
+    }
+
+    .mosaic-organic__sub {
+      border-radius: var(--radius-card);
+      height: 165px;
+      box-shadow: var(--shadow-soft);
+      background-color: var(--ratio-60-principal);
+    }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+    .tab-pill {
+      border: 1px solid var(--reflectivo-gris);
+      background-color: var(--blanco-puro);
+      color: var(--ratio-30-secundario);
+      font-family: var(--font-title);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tab-pill.is-active {
+      background-color: var(--ratio-30-secundario);
+      color: var(--blanco-puro);
+      border-color: var(--ratio-30-secundario);
+    }
+
+    .tab-box {
+      display: none;
+      background-color: var(--blanco-puro);
+      border-radius: var(--radius-org);
+      padding: 28px;
+      box-shadow: var(--shadow-soft);
+      border-left: 5px solid var(--ratio-30-secundario);
+    }
+
+    .tab-box.is-active { display: block; }
+    .tab-box h4 { margin-bottom: 10px; }
+    .tab-box ul { margin-top: 10px; padding-left: 20px; }
+    .tab-box li { margin-bottom: 6px; }
+
+    /* ==========================================================================
+       SECCIÓN 4: ALCANCE TERRITORIAL (CON CAPA PARALLAX)
+       ========================================================================== */
+    .reach-parallax-layer {
+      position: absolute;
+      inset: -12% 0;
+      background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80') center / cover no-repeat;
+      opacity: 0.14;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .reach-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .reach-card {
+      background-color: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(188, 196, 204, 0.24);
+      border-radius: var(--radius-org);
+      padding: 26px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reach-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: var(--ratio-10-acento);
+    }
+
+    .reach-card__val {
+      font-family: var(--font-title);
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--ratio-10-acento);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .reach-card h5 { margin-bottom: 8px; }
+    .reach-card p { font-size: 0.88rem; color: rgba(245, 247, 249, 0.8); }
+
+    /* ==========================================================================
+       SECCIÓN 5: COSAS QUE NO SABÍAS
+       ========================================================================== */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .tip-card {
+      background-color: var(--blanco-puro);
+      border-radius: var(--radius-org);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-soft);
+      border-bottom: 4px solid var(--ratio-30-secundario);
+    }
+
+    .tip-card--accent { border-bottom-color: var(--ratio-10-acento); }
+
+    .tip-card__step {
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 800;
+      color: rgba(18, 38, 74, 0.14);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .tip-card h4 { margin-bottom: 10px; }
+    .tip-card p { font-size: 0.92rem; color: var(--pizarra-texto); }
+
+    /* ==========================================================================
+       SECCIÓN 6: TRÁMITES
+       ========================================================================== */
+    .forms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .form-panel {
+      background-color: var(--blanco-puro);
+      border-radius: var(--radius-org);
+      padding: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(188, 196, 204, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .form-panel h4 { margin-bottom: 10px; }
+    .form-panel ul { margin: 14px 0 24px; padding-left: 20px; color: var(--pizarra-texto); font-size: 0.92rem; }
+    .form-panel li { margin-bottom: 7px; }
+
+    /* Botón en 30% secundario */
+    .btn-navy {
+      display: block;
+      text-align: center;
+      background-color: var(--ratio-30-secundario);
+      color: var(--blanco-puro);
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 13px 20px;
+      border-radius: var(--radius-btn);
+    }
+
+    .btn-navy:hover { background-color: var(--ratio-30-profundo); }
+
+    /* ==========================================================================
+       SECCIÓN 7: SISTEMAS
+       ========================================================================== */
+    .sys-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .sys-card {
+      background-color: var(--blanco-puro);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      border-top: 4px solid var(--ratio-30-secundario);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sys-card:nth-child(2) { border-top-color: var(--ratio-10-acento); }
+
+    .sys-card__code {
+      font-family: var(--font-title);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--acento-texto-oscuro);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .sys-card h5 { color: var(--ratio-30-secundario); margin-bottom: 10px; }
+    .sys-card p { font-size: 0.88rem; color: var(--pizarra-texto); margin-bottom: 16px; }
+    .sys-card a { font-family: var(--font-title); font-size: 0.8rem; font-weight: 700; color: var(--ratio-30-secundario); }
+
+    /* ==========================================================================
+       SECCIÓN 8: CONTACTO Y PIE DE PÁGINA
+       ========================================================================== */
+    .contact-shell {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 36px;
+      background-color: var(--blanco-puro);
+      border-radius: var(--radius-org);
+      padding: 36px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .contact-block { margin-bottom: 18px; }
+    .contact-block h5 { color: var(--ratio-30-secundario); margin-bottom: 4px; }
+    .contact-block p { font-size: 0.92rem; color: var(--pizarra-texto); }
+
+    .dispatch-card {
+      background-color: var(--ratio-30-secundario);
+      color: var(--blanco-puro);
+      border-radius: var(--radius-card);
+      border-left: 5px solid var(--ratio-10-acento);
+      padding: 16px 18px;
+      margin: 18px 0;
+    }
+
+    .dispatch-card strong {
+      font-family: var(--font-title);
+      font-size: 1.15rem;
+      color: var(--ratio-10-acento);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .input-ui {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--reflectivo-gris);
+      border-radius: var(--radius-btn);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      background-color: var(--ratio-60-principal);
+      color: var(--carbon-texto);
+    }
+
+    .footer-ui {
+      background-color: var(--ratio-30-profundo);
+      color: var(--blanco-puro);
+      padding-top: 38px;
+    }
+
+    .footer-ui__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+
+    /* 💡 NOTA 60-30-10: Franja inferior reflejando la proporción 60% / 30% / 10% */
+    .ratio-strip { display: grid; grid-template-columns: 60% 30% 10%; height: 7px; }
+    .ratio-strip span:nth-child(1) { background-color: var(--ratio-60-principal); }
+    .ratio-strip span:nth-child(2) { background-color: var(--ratio-30-secundario); }
+    .ratio-strip span:nth-child(3) { background-color: var(--ratio-10-acento); }
+
+    /* ==========================================================================
+       RESPONSIVE COMPLETO (TABLET Y MÓVIL)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .reach-grid,
+      .sys-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hero-immersion__grid,
+      .about-grid,
+      .tips-grid,
+      .forms-grid,
+      .contact-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: 75vh;
+        overflow-y: auto;
+        flex-direction: column;
+        align-items: stretch;
+        background-color: var(--ratio-30-profundo);
+        padding: 14px 4%;
+        border-bottom: 3px solid var(--ratio-10-acento);
+        box-shadow: var(--shadow-deep);
+      }
+
+      .nav-links.is-open {
+        display: flex;
+      }
+
+      .nav-links > li > a {
+        padding: 12px 14px;
+        font-size: 0.9rem;
+      }
+
+      .nav-dropdown {
+        position: static;
+        display: none;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        box-shadow: none;
+        background-color: rgba(255, 255, 255, 0.06);
+        color: var(--blanco-puro);
+        border-top: none;
+        border-left: 3px solid var(--ratio-10-acento);
+        border-radius: var(--radius-btn);
+        margin: 4px 0 8px 10px;
+        padding: 4px 0;
+      }
+
+      .nav-links > li.is-open .nav-dropdown {
+        display: block;
+      }
+
+      .nav-dropdown a {
+        color: rgba(255, 255, 255, 0.88);
+        padding: 8px 14px;
+      }
+
+      .burger-btn {
+        display: inline-block;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .band {
+        padding: 60px 0;
+      }
+
+      .reach-grid,
+      .sys-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-immersion {
+        clip-path: none;
+        padding: 56px 0 64px;
+      }
+
+      .news-slide {
+        flex: 0 0 82%;
+      }
+
+      .contact-shell,
+      .form-panel,
+      .tab-box {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Franja Superior -->
+  <div class="topbar">
+    <div class="wrap topbar__inner">
+      <span>Instituto Nacional de Parques • Cuerpo de Bomberos Forestales - INPARQUES (CBFI)</span>
+      <span class="topbar__motto">ABNEGACIÓN • NATURALEZA • PATRIA</span>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN -->
+  <header class="navbar">
+    <div class="wrap navbar__inner">
+      <a href="#sec-1" class="brand">
+        <!-- 💡 NOTA PARA EDITAR LUEGO: Sustituye "BFI" por <img src="tu-logo.png" alt="CBFI"> -->
+        <div class="brand__badge">BFI</div>
+        <div class="brand__name">
+          <strong>INPARQUES</strong>
+          <span>BOMBEROS FORESTALES</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li>
+          <a href="#sec-3">Quiénes Somos ▾</a>
+          <ul class="nav-dropdown">
+            <li><a href="#sec-3">Historia, Misión y Visión</a></li>
+            <li><a href="#sec-3">Estructura Organizativa CBFI</a></li>
+            <li><a href="#sec-3">Dependencia Institucional y Cadena de Mando</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-2">Noticias ▾</a>
+          <ul class="nav-dropdown">
+            <li><a href="#sec-2">Destacados del Trimestre</a></li>
+            <li><a href="#sec-2">Noticias y Redes Sociales</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-6">Trámites ▾</a>
+          <ul class="nav-dropdown">
+            <li><a href="#sec-6">Proceso de Ingreso</a></li>
+            <li><a href="#sec-6">Cursos y Talleres</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-7">Boletín Informativo ▾</a>
+          <ul class="nav-dropdown">
+            <li><a href="#sec-4">Estadísticas de Incendios y Alcance</a></li>
+            <li><a href="#sec-7">Servicios Atendidos (SUREN - BFI)</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-5">Biblioteca Virtual</a></li>
+        <li><a href="#sec-8">Contacto</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#sec-8" class="btn-emergencia">🚨 Emergencias</a>
+        <button class="burger-btn" type="button" onclick="toggleNav()" aria-label="Abrir menú">☰ Menú</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECCIÓN 1: HERO CON PARALLAX Y EXPANSIÓN AL SCROLL -->
+  <section id="sec-1" class="hero-immersion">
+    <div class="hero-parallax-bg" aria-hidden="true"></div>
+
+    <div class="wrap hero-immersion__grid hero-parallax-content">
+      <div>
+        <span class="hero-immersion__pill">Cuerpo de Bomberos Forestales • INPARQUES</span>
+        <h1>Fuerza de Tarea Humanitaria <span>"Simón Bolívar"</span></h1>
+        <p>
+          Trayectoria, disciplina, vocación de la atención y Gestión de Riesgos o Desastres Nacionales e Internacionales.
+        </p>
+        <div class="hero-cta-group">
+          <a href="#sec-6" class="btn-primary-hv">Trámites y Captación</a>
+          <a href="#sec-7" class="btn-ghost-light">Sistemas Operativos</a>
+        </div>
+      </div>
+
+      <div class="hero-visual gsap-zoom-frame" data-gsap-scale="1.12">
+        <img
+          class="gsap-zoom-img"
+          src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=80"
+          alt="Misiones Nacionales e Internacionales">
+        <div class="hero-visual__overlay">
+          <div>
+            <strong>Identidad Operativa CBFI</strong>
+            <span>Misiones Nacionales e Internacionales</span>
+          </div>
+          <span>Misión Chile 2023</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: NOTICIAS / DESTACADOS (MÁX. 5 POR TRIMESTRE) -->
+  <section id="sec-2" class="band band--white">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 2 • Difusión Oficial</span>
+        <h2 class="band-head__title">Noticias <span class="accent-10">/ Destacados</span></h2>
+        <p class="band-head__desc">
+          Carrusel de noticias destacadas del trimestre (máximo 5 publicaciones) con acceso directo a nuestras plataformas y medios.
+        </p>
+      </div>
+
+      <div class="social-bar">
+        <span style="font-family: var(--font-title); font-size: 0.85rem; font-weight: 700; color: var(--ratio-30-secundario);">
+          Canales de divulgación:
+        </span>
+        <div class="social-pills">
+          <a href="https://www.instagram.com/cbforestalesven?cnvx=MTA2MmRwbWtwb3p3OQ==" target="_blank" class="social-pill">Instagram</a>
+          <a href="https://youtube.com" target="_blank" class="social-pill">YouTube</a>
+          <a href="https://tiktok.com" target="_blank" class="social-pill">TikTok</a>
+          <a href="#sec-2" class="social-pill">Extras (Otros Medios)</a>
+        </div>
+      </div>
+
+      <!-- 💡 NOTA PARA EDITAR LUEGO: Mantén máximo 5 tarjetas (.news-slide) por trimestre -->
+      <div class="news-track">
+        <article class="news-slide">
+          <div class="news-slide__media gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=800&q=80" alt="Noticia 1">
+            <span class="news-slide__tag">Instagram</span>
+          </div>
+          <div class="news-slide__content">
+            <span class="news-slide__date">Trimestre vigente • Destacado 1</span>
+            <h5>Vigilancia preventiva y monitoreo ambiental</h5>
+            <p>Actualización de operativos y divulgación en redes oficiales.</p>
+            <a href="https://www.instagram.com/cbforestalesven?cnvx=MTA2MmRwbWtwb3p3OQ==" target="_blank" class="news-slide__link">Ir a Instagram →</a>
+          </div>
+        </article>
+
+        <article class="news-slide">
+          <div class="news-slide__media gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=800&q=80" alt="Noticia 2">
+            <span class="news-slide__tag">YouTube</span>
+          </div>
+          <div class="news-slide__content">
+            <span class="news-slide__date">Trimestre vigente • Destacado 2</span>
+            <h5>Despliegue y respuesta en terreno</h5>
+            <p>Material audiovisual sobre prevención y control en áreas naturales.</p>
+            <a href="https://youtube.com" target="_blank" class="news-slide__link">Ir a YouTube →</a>
+          </div>
+        </article>
+
+        <article class="news-slide">
+          <div class="news-slide__media gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80" alt="Noticia 3">
+            <span class="news-slide__tag">TikTok</span>
+          </div>
+          <div class="news-slide__content">
+            <span class="news-slide__date">Trimestre vigente • Destacado 3</span>
+            <h5>Cápsulas preventivas para visitantes</h5>
+            <p>Recomendaciones rápidas para proteger bosques y senderos.</p>
+            <a href="https://tiktok.com" target="_blank" class="news-slide__link">Ir a TikTok →</a>
+          </div>
+        </article>
+
+        <article class="news-slide">
+          <div class="news-slide__media gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80" alt="Noticia 4">
+            <span class="news-slide__tag">Extras</span>
+          </div>
+          <div class="news-slide__content">
+            <span class="news-slide__date">Trimestre vigente • Destacado 4</span>
+            <h5>Articulación y presencia en otros medios</h5>
+            <p>Notas regionales, boletines y cobertura institucional.</p>
+            <a href="#sec-2" class="news-slide__link">Ver otros medios →</a>
+          </div>
+        </article>
+
+        <article class="news-slide">
+          <div class="news-slide__media gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=800&q=80" alt="Noticia 5">
+            <span class="news-slide__tag">Instagram</span>
+          </div>
+          <div class="news-slide__content">
+            <span class="news-slide__date">Trimestre vigente • Destacado 5</span>
+            <h5>Sensibilización y trabajo comunitario</h5>
+            <p>Actividades educativas y prevención participativa.</p>
+            <a href="https://instagram.com" target="_blank" class="news-slide__link">Ir a Instagram →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: QUIÉNES SOMOS -->
+  <section id="sec-3" class="band band--surface">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 3 • Trayectoria y Doctrina</span>
+        <h2 class="band-head__title">Quiénes <span class="accent-10">Somos</span></h2>
+        <p class="band-head__desc">
+          Somos el Cuerpo de Bomberos y Bomberas Forestales, una dependencia de Inparques dedicada a prevenir y atender emergencias civiles.
+        </p>
+      </div>
+
+      <div class="about-grid">
+        <div class="mosaic-organic">
+          <div class="mosaic-organic__main gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=80" alt="Trayectoria y áreas protegidas">
+          </div>
+          <div class="mosaic-organic__sub gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80" alt="Operaciones en campo">
+          </div>
+          <div class="mosaic-organic__sub gsap-zoom-frame">
+            <img class="gsap-zoom-img" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80" alt="Entorno natural">
+          </div>
+        </div>
+
+        <div>
+          <div class="tab-bar">
+            <button class="tab-pill is-active" type="button" onclick="showAboutTab(event, 't-somos')">Qué Somos</button>
+            <button class="tab-pill" type="button" onclick="showAboutTab(event, 't-org')">Estructura Organizativa</button>
+            <button class="tab-pill" type="button" onclick="showAboutTab(event, 't-mando')">Dependencia y Mando</button>
+            <button class="tab-pill" type="button" onclick="showAboutTab(event, 't-mv')">Qué Hacemos • Misión • Visión</button>
+          </div>
+
+          <div id="t-somos" class="tab-box is-active">
+            <h4>Qué Somos</h4>
+            <p>
+              <strong>Origen e identidad institucional:</strong> Cuerpo especializado de bomberos forestales adscrito a INPARQUES, dedicado a la defensa ambiental, prevención y extinción de incendios de vegetación y atención de emergencias en áreas protegidas.
+            </p>
+          </div>
+
+          <div id="t-org" class="tab-box">
+            <h4>Estructura Organizativa</h4>
+            <p>
+              <strong>Organización como Cuerpo de Bomberos Forestales:</strong> Comandancia, divisiones técnicas y operativas, coordinaciones regionales y avanzadas forestales desplegados en el territorio.
+            </p>
+          </div>
+
+          <div id="t-mando" class="tab-box">
+            <h4>Dependencia Institucional y Cadena de Mando</h4>
+            <ul>
+              <li>MINEC / INPARQUES</li>
+              <li>Comandancia del CBFI</li>
+              <li>Divisiones y Coordinaciones Regionales</li>
+              <li>Estaciones, Sub-Estaciones y Avanzadas Forestales</li>
+            </ul>
+          </div>
+
+          <div id="t-mv" class="tab-box">
+            <h4>Qué Hacemos • Misión • Visión</h4>
+            <p><strong>Qué Hacemos:</strong> Logros y trayectoria en protección de parques nacionales, control de incendios, APH y monitoreo.</p>
+            <p style="margin-top: 8px;"><strong>Misión:</strong> Proteger los ecosistemas y vidas humanas ante incendios y riesgos socioambientales.</p>
+            <p style="margin-top: 8px;"><strong>Visión:</strong> Consolidar la excelencia operativa, técnica y preventiva en todas las ABRAE.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: ALCANCE TERRITORIAL (CON CAPA PARALLAX) -->
+  <section id="sec-4" class="band band--navy">
+    <div class="reach-parallax-layer" aria-hidden="true"></div>
+
+    <div class="wrap" style="position: relative; z-index: 2;">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 4 • Despliegue Nacional</span>
+        <h2 class="band-head__title">Alcance <span>Territorial</span></h2>
+        <p class="band-head__desc">
+          Indicadores de cobertura operativa del Cuerpo de Bomberos Forestales a nivel nacional.
+        </p>
+      </div>
+
+      <!-- 💡 NOTA PARA EDITAR LUEGO: Sustituye los números por las cifras vigentes -->
+      <div class="reach-grid">
+        <div class="reach-card">
+          <div class="reach-card__val">44</div>
+          <h5>Áreas Protegidas Cubiertas</h5>
+          <p>Cantidad de áreas protegidas bajo vigilancia y cobertura preventiva/operativa.</p>
+        </div>
+
+        <div class="reach-card">
+          <div class="reach-card__val">68</div>
+          <h5>Estaciones, Sub-Estaciones y Avanzadas Forestales</h5>
+          <p>Cantidad operativa a nivel nacional.</p>
+        </div>
+
+        <div class="reach-card">
+          <div class="reach-card__val">1.200+</div>
+          <h5>Personal Operativo Nacional</h5>
+          <p>Cantidad de personal operativo desplegado a nivel nacional.</p>
+        </div>
+
+        <div class="reach-card">
+          <div class="reach-card__val">3</div>
+          <h5>Promedio por Entidad Territorial</h5>
+          <p>Promedio de avanzadas operativas por entidad territorial.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: COSAS QUE NO SABÍAS -->
+  <section id="sec-5" class="band band--white">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 5 • Dominio Público y Sensibilización</span>
+        <h2 class="band-head__title">Cosas que <span class="accent-10">no sabías</span></h2>
+        <p class="band-head__desc">
+          Conceptos básicos y contenido abierto para sensibilizaciones comunitarias, públicas y/o privadas sobre APH, incendios forestales y prevención.
+        </p>
+      </div>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-card__step">01</div>
+          <h4>Incendios Forestales</h4>
+          <p>Conceptos clave sobre combustibles vegetales, topografía, clima y prevención comunitaria para evitar incendios de vegetación.</p>
+        </div>
+
+        <div class="tip-card tip-card--accent">
+          <div class="tip-card__step">02</div>
+          <h4>APH, Primeros Auxilios, Salvamento y Rescate</h4>
+          <p>Pautas básicas de actuación, seguridad del rescatista y estabilización inicial ante incidentes en senderos, parques y otras áreas.</p>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-card__step">03</div>
+          <h4>Sensibilización Abierta</h4>
+          <p>Contenido de dominio público para comunidades, escuelas, instituciones públicas y organizaciones privadas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: TRÁMITES -->
+  <section id="sec-6" class="band band--surface">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 6 • Gestión y Postulaciones</span>
+        <h2 class="band-head__title">Trámites <span class="accent-10">Institucionales</span></h2>
+        <p class="band-head__desc">
+          Solicitud nacional de formación y acceso al Proceso Nacional de Ingreso.
+        </p>
+      </div>
+
+      <div class="forms-grid">
+        <div class="form-panel">
+          <div>
+            <h4>Solicitud Nacional de Cursos, Talleres y/o Formaciones Comunitarias</h4>
+            <p style="color: var(--pizarra-texto); font-size: 0.92rem;">
+              Canal para solicitar formaciones técnicas o comunitarias en materia preventiva, ambiental y de respuesta inicial.
+            </p>
+            <ul>
+              <li>Cursos y talleres presenciales o comunitarios.</li>
+              <li>Formaciones adaptadas a comunidades, entes públicos y empresas.</li>
+              <li>Coordinación directa con las instancias correspondientes.</li>
+            </ul>
+          </div>
+          <a href="#sec-8" class="btn-navy">Solicitar Curso o Taller</a>
+        </div>
+
+        <div class="form-panel">
+          <div>
+            <h4>Proceso Nacional de Ingreso</h4>
+            <p style="color: var(--pizarra-texto); font-size: 0.92rem;">
+              Información de ingreso al Cuerpo de Bomberos Forestales — INPARQUES:
+            </p>
+            <ul>
+              <li>Recaudos exigidos para aspirantes.</li>
+              <li>Formulario de Ingreso / Preinscripción.</li>
+              <li>Evaluaciones y requisitos del proceso de captación.</li>
+            </ul>
+          </div>
+          <a href="#sec-8" class="btn-primary-hv" style="display: block; text-align: center;">Ver Recaudos y Formulario</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 7: SISTEMAS -->
+  <section id="sec-7" class="band band--white">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 7 • Plataformas y Control</span>
+        <h2 class="band-head__title">Sistemas <span class="accent-10">Operativos</span></h2>
+        <p class="band-head__desc">
+          Sistemas institucionales de prevención, análisis estadístico, simulación y gestión operativa.
+        </p>
+      </div>
+
+      <div class="sys-grid">
+        <div class="sys-card">
+          <div>
+            <span class="sys-card__code">DAPC</span>
+            <h5>División de Prevención y Control</h5>
+            <p>Gestión de planes preventivos, inspecciones y control de riesgos en áreas protegidas.</p>
+          </div>
+          <a href="#sec-8">Consultar módulo DAPC →</a>
+        </div>
+
+        <div class="sys-card">
+          <div>
+            <span class="sys-card__code">DIAME • SUREN - BFI</span>
+            <h5>Sistema Único de Registro Estadístico de Emergencias Nacional del Cuerpo de Bomberos Forestales - INPARQUES</h5>
+            <p>Registro y consolidación estadística nacional de emergencias y servicios atendidos.</p>
+          </div>
+          <a href="#sec-8">Acceder a SUREN - BFI →</a>
+        </div>
+
+        <div class="sys-card">
+          <div>
+            <span class="sys-card__code">DIAME • SiSNIF</span>
+            <h5>Sistema de Simulación Nacional de Incendios Forestales</h5>
+            <p>Simulación y análisis de propagación de incendios forestales y monitoreo de escenarios.</p>
+          </div>
+          <a href="#sec-8">Acceder a SiSNIF →</a>
+        </div>
+
+        <div class="sys-card">
+          <div>
+            <span class="sys-card__code">PIE DE FUERZA & MÁS</span>
+            <h5>Gestión Pie de Fuerza y Otros Sistemas</h5>
+            <p>Administración del talento operativo, disponibilidad y herramientas institucionales complementarias.</p>
+          </div>
+          <a href="#sec-8">Ver gestión de pie de fuerza →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 8: CONTACTO -->
+  <section id="sec-8" class="band band--surface">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="band-head__tag">Sección 8 • Atención Directa</span>
+        <h2 class="band-head__title">Contacto <span class="accent-10">CBFI</span></h2>
+      </div>
+
+      <div class="contact-shell">
+        <div>
+          <div class="contact-block">
+            <h5>Ubicación Territorial</h5>
+            <p>Cuartel Central (EBF) Pajaritos — INPARQUES.</p>
+          </div>
+
+          <div class="dispatch-card">
+            <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+              Número de Emergencias (Novedades, Solicitudes y Otras Emergencias)
+            </span>
+            <strong> (0212)2647355 / (0212)2668522 / (0212)2615107 </strong>
+          </div>
+
+          <div class="contact-block">
+            <h5>Correo Electrónico</h5>
+            <p>bomberosforestales@inparques.gob.ve</p>
+          </div>
+
+          <div class="contact-block">
+            <h5>Redes Sociales</h5>
+            <div class="social-pills" style="margin-top: 8px;">
+              <a href="https://instagram.com" target="_blank" class="social-pill">Instagram</a>
+              <a href="https://tiktok.com" target="_blank" class="social-pill">TikTok</a>
+              <a href="https://youtube.com" target="_blank" class="social-pill">YouTube</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom: 14px;">Atención y Solicitudes</h4>
+          <form onsubmit="event.preventDefault(); alert('Solicitud enviada a INPARQUES | Cuerpo de Bomberos Forestales.');">
+            <input class="input-ui" type="text" placeholder="Nombre y apellido / Institución" required>
+            <input class="input-ui" type="email" placeholder="Correo electrónico" required>
+            <select class="input-ui">
+              <option>Solicitud de Cursos / Talleres / Formaciones</option>
+              <option>Proceso Nacional de Ingreso</option>
+              <option>Boletín Informativo / Estadísticas</option>
+              <option>Contacto General</option>
+            </select>
+            <textarea class="input-ui" rows="4" placeholder="Mensaje o detalle de la solicitud..." required></textarea>
+            <button type="submit" class="btn-navy" style="border: none; cursor: pointer; width: 100%;">
+              Enviar Solicitud
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="footer-ui">
+    <div class="wrap footer-ui__inner">
+      <div>
+        <strong style="font-family: var(--font-title); font-size: 1rem; color: var(--ratio-10-acento);">
+          INPARQUES | Cuerpo de Bomberos Forestales
+        </strong>
+        <p style="font-size: 0.85rem; opacity: 0.85; margin-top: 4px;">
+          Cuartel Central (EBF) Pajaritos • Venezuela
+        </p>
+      </div>
+      <span style="font-size: 0.82rem; font-weight: 700; color: var(--ratio-10-acento);">
+        Abnegación • Naturaleza • Patria
+      </span>
+    </div>
+    <div class="ratio-strip" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       SCRIPT GSAP + SCROLLTRIGGER + RESPONSIVE COMPLETO
+       💡 NOTA PARA EDITAR LUEGO:
+       - "scrub: 1.4" regula la suavidad del zoom al hacer scroll.
+       - "targetScale" (1.14 por defecto) regula cuánto se expande la imagen.
+       - "yPercent" regula la velocidad del parallax en portada y alcance.
+       ======================================================================== -->
+  <script>
+    if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // 1. Parallax en fondo de portada (Hero)
+      gsap.to(".hero-parallax-bg", {
+        yPercent: 18,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-immersion",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      // 2. Parallax sutil en tarjeta visual del Hero
+      gsap.to(".hero-visual", {
+        yPercent: -8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-immersion",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      // 3. Parallax en capa de Alcance Territorial
+      gsap.to(".reach-parallax-layer", {
+        yPercent: 15,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#sec-4",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      // 4. Expansión lenta de todas las imágenes (.gsap-zoom-img) al hacer scroll
+      gsap.utils.toArray(".gsap-zoom-img").forEach((img) => {
+        const frame = img.closest(".gsap-zoom-frame") || img;
+        const targetScale = parseFloat(frame.dataset?.gsapScale) || 1.14;
+
+        gsap.fromTo(
+          img,
+          { scale: 1 },
+          {
+            scale: targetScale,
+            ease: "none",
+            scrollTrigger: {
+              trigger: frame,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.4
+            }
+          }
+        );
+      });
+    }
+
+    // Menú móvil con refresco de ScrollTrigger
+    function toggleNav() {
+      const nav = document.getElementById("navLinks");
+      nav.classList.toggle("is-open");
+      if (typeof ScrollTrigger !== "undefined") {
+        setTimeout(() => ScrollTrigger.refresh(), 150);
+      }
+    }
+
+    // Submenús tipo acordeón al tocar cada categoría en móvil (<= 860px)
+    document.querySelectorAll(".nav-links > li").forEach((item) => {
+      const link = item.querySelector(":scope > a");
+      const dropdown = item.querySelector(":scope > .nav-dropdown");
+
+      if (link && dropdown) {
+        link.addEventListener("click", (e) => {
+          if (window.innerWidth <= 860) {
+            e.preventDefault();
+            item.classList.toggle("is-open");
+          }
+        });
+      }
+    });
+
+    // Cerrar menú móvil al tocar un enlace final
+    document.querySelectorAll(".nav-links a").forEach((anchor) => {
+      anchor.addEventListener("click", () => {
+        const parentLi = anchor.parentElement;
+        const isCategoryTrigger = parentLi && parentLi.querySelector(".nav-dropdown") && parentLi.firstElementChild === anchor;
+        if (window.innerWidth <= 860 && !isCategoryTrigger) {
+          document.getElementById("navLinks").classList.remove("is-open");
+        }
+      });
+    });
+
+    // Pestañas interactivas de Quiénes Somos
+    function showAboutTab(evt, tabId) {
+      document.querySelectorAll(".tab-box").forEach((box) => box.classList.remove("is-active"));
+      document.querySelectorAll(".tab-pill").forEach((pill) => pill.classList.remove("is-active"));
+      document.getElementById(tabId).classList.add("is-active");
+      evt.currentTarget.classList.add("is-active");
+
+      if (typeof ScrollTrigger !== "undefined") {
+        ScrollTrigger.refresh();
+      }
+    }
+  </script>
+</body>
+</html>
